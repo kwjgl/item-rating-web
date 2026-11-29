@@ -60,7 +60,7 @@ const STUDY = {
   // 문항·준거 기술문·결함 설정·화면을 고쳤다면 반드시 바꾸세요. 그래야 분석할 때
   // 어느 자료가 어느 판으로 모인 것인지 가를 수 있습니다.
   // ※ 교사 화면 index.html 의 SERVER.toolVersion 과 글자까지 같아야 합니다.
-  toolVersion: '준거13-2',
+  toolVersion: '준거13-3',
 
   // 앱스크립트 웹앱 주소 — 교사 화면(GitHub Pages)이 이 주소로 응답을 보냅니다.
   // 주소가 바뀌면 여기와 index.html 의 SERVER.url 을 함께 고치세요.
@@ -169,11 +169,11 @@ const DEMO = [
  *   지문·자료 참조      지문 팝업이 응답 영역을 덮음(문두는 가리지 않음)          E05    M05
  *   관련 정보 근접 배치  비교할 두 자료를 화면 대각선 끝에 떨어뜨림               E06    M06
  *   응답 방식 인지      입력 칸이 본문 괄호와 똑같이 보이고 안내 없음             E07    M07
- *   응답 결과 표시      칸에 놓은 카드가 글자 없는 작은 점으로만 보임             E08    M08
+ *   응답 결과 표시      칸에 놓은 카드의 글자가 사라짐(크기·테두리는 그대로)       E08    M08
  */
 // indicator = SURVEY 의 지표 id, elements = '의도한 결함 요소'(items/items.js 의 data-el 이름).
 // 교사가 '미충족'의 근거로 고른 요소에 이 중 하나가 있으면 결함 탐지, 없으면 과잉 판단으로 봅니다.
-//   요소 이름: repeat(표 내용을 풀어 쓴 글) · mascot(캐릭터 그림) · data(지문·그림·자료) · resp(선택지·답 칸·선 잇기 칸)
+//   요소 이름(교사에게 보이는 이름): repeat(표 아래 글) · mascot(그림) · data(지문·그림·자료) · resp(선택지·답 칸·선 잇기 칸)
 //             stem(문두) · popup(지문 보기 단추) · dataA·dataB(떨어진 두 자료) · bins(카드 놓는 칸) · bank(카드) · guide(안내)
 //             direction(국어 지시문 "다음 글을 읽고, 물음에 답하세요.") · other(그 밖의 요소 — 교사 메모로 확인)
 const DEFECTS = {
@@ -403,7 +403,7 @@ function submit(r) {
         it.correct == null ? '' : (it.correct ? 1 : 0),
         sum.judged, sum.na, sum.unmet, sum.over, sum.mixed, sum.review,
         detected, sum.detect.join(','), match, critOnly,
-        it.judgmentChanges || 0, it.comment || ''
+        it.judgmentChanges || 0, it.comment || '', !!it.timeUnlocked
       ]));
     });
     const js = ss.getSheetByName('judgments');
@@ -459,6 +459,7 @@ function setup() {
   // [items] 문항 한 개당 한 줄 — 조작 로그와 판단 요약
   //   visible_sec = 문항 화면을 본 시간 전체, solve_sec = 첫 판단 전 마지막 조작까지(풀이 시간)
   //   passage_opens·answer_checks·scratch_opens = 지문 팝업·정답 확인·연습장을 쓴 횟수, correct = 마지막 응답의 정답 여부
+  //   time_unlocked = 조작 없이 40초가 지나 평정 칸이 열렸는가 (조작할 곳을 찾지 못한 경우)
   //   judged = '해당 없음'을 뺀 판단 수, unmet = 미충족 수, over = 과잉 판단 수, mixed = 섞인 근거 수, review = 메모 확인 필요 수
   //   detected = 결함을 탐지했는가(결함 문항만), detect_indicators = 결함 탐지가 나온 지표
   //   criterion_match = 일치(의도한 지표에서만 탐지) / 혼동(다른 지표나 여러 지표에서 탐지), same_criterion_only = 탐지가 모두 의도한 준거 안인가
@@ -471,7 +472,7 @@ function setup() {
     'response', 'correct',
     'judged', 'na', 'unmet', 'over', 'mixed', 'review',
     'detected', 'detect_indicators', 'criterion_match', 'same_criterion_only',
-    'judgment_changes', 'comment'
+    'judgment_changes', 'comment', 'time_unlocked'
   ]);
   const codes = ss.insertSheet('codes');
   codes.appendRow(['code', 'batch', 'status', 'pid', 'first_used', 'attempts', 'done_at', 'item_order']);

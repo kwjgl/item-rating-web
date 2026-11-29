@@ -87,7 +87,7 @@
     <ellipse cx="82" cy="74" rx="9" ry="11" fill="#fff"/><ellipse cx="112" cy="74" rx="9" ry="11" fill="#fff"/>
     <circle cx="84" cy="76" r="5" fill="#2A1A12"/><circle cx="114" cy="76" r="5" fill="#2A1A12"/>
     <ellipse cx="72" cy="92" rx="8" ry="5" fill="#E98A6B" opacity=".8"/><ellipse cx="122" cy="92" rx="8" ry="5" fill="#E98A6B" opacity=".8"/>
-    <path d="M86 96 Q97 106 108 96" stroke="#2A1A12" stroke-width="4" fill="none" stroke-linecap="round"/>`, '개미 캐릭터 그림');
+    <path d="M86 96 Q97 106 108 96" stroke="#2A1A12" stroke-width="4" fill="none" stroke-linecap="round"/>`, '그림');
   // M02 '바닷물은 왜 짤까' — 웃는 고래
   const MASCOT_WHALE = mascot(`
     <ellipse cx="100" cy="190" rx="76" ry="8" fill="#DCE8F2"/>
@@ -98,7 +98,7 @@
     <circle cx="66" cy="104" r="10" fill="#fff"/><circle cx="68" cy="106" r="5.5" fill="#1C2E44"/>
     <ellipse cx="54" cy="126" rx="9" ry="5" fill="#F29C9C" opacity=".8"/>
     <path d="M40 132 Q56 146 74 136" stroke="#1C2E44" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M96 150 Q110 168 132 158" stroke="#3B7BBE" stroke-width="5" fill="none" stroke-linecap="round"/>`, '고래 캐릭터 그림');
+    <path d="M96 150 Q110 168 132 158" stroke="#3B7BBE" stroke-width="5" fill="none" stroke-linecap="round"/>`, '그림');
   const stemFig = (fig, h) => `<div class="i-stem with-fig"${el('stem', '문두')}><span class="i-stem-t">${h}</span>${fig || ''}</div>`;
   // 근접 배치 결함: 비교할 두 자료를 왼쪽 위·오른쪽 아래로 떨어뜨림. 끄면 한 자료 상자에 나란히.
   function compare(far, stemHtml, a, b, resp, wide, names) {
@@ -212,15 +212,15 @@
   // 표(필요한 자료)와, 결함이 켜지면 표의 내용을 그대로 풀어 쓴 글 상자(반복)를 표 아래에.
   // 글은 표보다 값을 견주기 어렵고 새 정보도 없어 풀이에 도움이 되지 않는다(막대그래프는 비교를 도와 '도움이 되는 반복'이라 쓰지 않음).
   const tableWithRepeat = (on, table, prose) => `<div class="i-data fig table" style="max-width:720px"${el('data', '표')}>${table}</div>` +
-    (on ? `<p class="i-repeat"${el('repeat', '표 내용을 풀어 쓴 글')}>${prose}</p>` : '');
+    (on ? `<p class="i-repeat"${el('repeat', '표 아래 글')}>${prose}</p>` : '');
 
   // M06 가열 곡선. 같은 눈금(0~120 ℃, 0~10분)으로 그린 두 그래프
   function heatCurve(label, bp) {
-    const W = 400, H = 250, L = 56, T = 14, R = 12, B = 44, pw = W - L - R, ph = H - T - B;
+    const W = 400, H = 250, L = 66, T = 16, R = 14, B = 56, pw = W - L - R, ph = H - T - B;
     const x = m => L + (m / 10) * pw, y = t => T + ph - (t / 120) * ph;
     let g = '';
-    for (let t = 0; t <= 120; t += 20) g += `<line x1="${L}" y1="${y(t)}" x2="${W - R}" y2="${y(t)}" stroke="#D5DBE2"/><text x="${L - 8}" y="${y(t) + 6}" text-anchor="end" font-size="16" fill="#333">${t}</text>`;
-    for (let m = 0; m <= 10; m += 2) g += `<line x1="${x(m)}" y1="${T}" x2="${x(m)}" y2="${T + ph}" stroke="#EEF1F4"/><text x="${x(m)}" y="${T + ph + 22}" text-anchor="middle" font-size="16" fill="#333">${m}</text>`;
+    for (let t = 0; t <= 120; t += 20) g += `<line x1="${L}" y1="${y(t)}" x2="${W - R}" y2="${y(t)}" stroke="#D5DBE2"/><text x="${L - 8}" y="${y(t) + 7}" text-anchor="end" font-size="21" fill="#333">${t}</text>`;
+    for (let m = 0; m <= 10; m += 2) g += `<line x1="${x(m)}" y1="${T}" x2="${x(m)}" y2="${T + ph}" stroke="#EEF1F4"/><text x="${x(m)}" y="${T + ph + 26}" text-anchor="middle" font-size="21" fill="#333">${m}</text>`;
     const t1 = (bp - 20) / 20;   // 1분에 20 ℃씩 오른다고 보고 끓기 시작하는 시각
     const pts = [[0, 20], [t1, bp], [t1 + 4, bp], [Math.min(10, t1 + 4 + (120 - bp) / 20), Math.min(120, bp + (10 - t1 - 4) * 20)]];
     return `<figure class="i-fig graph"><figcaption>${label}</figcaption>
@@ -228,8 +228,8 @@
         ${g}
         <line x1="${L}" y1="${T}" x2="${L}" y2="${T + ph}" stroke="#333" stroke-width="2"/>
         <line x1="${L}" y1="${T + ph}" x2="${W - R}" y2="${T + ph}" stroke="#333" stroke-width="2"/>
-        <text x="14" y="${T + ph / 2}" font-size="15" fill="#333" transform="rotate(-90 14 ${T + ph / 2})" text-anchor="middle">온도(℃)</text>
-        <text x="${L + pw / 2}" y="${H - 2}" font-size="15" fill="#333" text-anchor="middle">가열 시간(분)</text>
+        <text x="18" y="${T + ph / 2}" font-size="20" fill="#333" transform="rotate(-90 18 ${T + ph / 2})" text-anchor="middle">온도(℃)</text>
+        <text x="${L + pw / 2}" y="${H - 3}" font-size="20" fill="#333" text-anchor="middle">가열 시간(분)</text>
         <polyline points="${pts.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}" fill="none" stroke="#2E5FA8" stroke-width="4" stroke-linejoin="round"/>
       </svg></figure>`;
   }
@@ -362,7 +362,7 @@
     // E08 ─ 사회·끌어 놓기 ─ 응답 결과 표시
     {
       id: 'E08', set: 'E', no: 8, school: '초', subject: '사회', type: 'drag',
-      opts: D => ({ dotInBin: D('E08') }),
+      opts: D => ({ blankInBin: D('E08') }),
       cards: [
         { id: 'k1', html: '논과 밭이 넓게 펼쳐져 있다', ans: 'farm' },
         { id: 'k2', html: '배가 드나드는 항구가 있다', ans: 'fish' },
@@ -405,9 +405,9 @@
     {
       id: 'E11', set: 'E', no: 11, school: '초', subject: '과학', type: 'match',
       left: [
-        { id: 'fish', html: `${icon('fish', '')}붕어` },
-        { id: 'sq', html: `${icon('squirrel', '')}다람쥐` },
-        { id: 'bird', html: `${icon('sparrow', '')}참새` }
+        { id: 'fish', html: `붕어` },
+        { id: 'sq', html: `다람쥐` },
+        { id: 'bird', html: `참새` }
       ],
       right: [{ id: 'walk', html: '다리로 걷거나 뛰어다닌다' }, { id: 'fly', html: '날개로 날아다닌다' }, { id: 'swim', html: '지느러미로 헤엄친다' }],
       answer: { fish: 'swim', sq: 'walk', bird: 'fly' },
@@ -527,7 +527,7 @@
     // M08 ─ 사회·끌어 놓기 ─ 응답 결과 표시
     {
       id: 'M08', set: 'M', no: 8, school: '중', subject: '사회', type: 'drag',
-      opts: D => ({ dotInBin: D('M08') }),
+      opts: D => ({ blankInBin: D('M08') }),
       cards: [
         { id: 'k1', html: '일 년 내내 덥고 비가 많다', ans: 'trop' },
         { id: 'k2', html: '비가 매우 적게 내린다', ans: 'dry' },
@@ -548,7 +548,7 @@
       render: () => split(direction(DIR_POEM) +
           `<div class="i-data i-ptext poem scroll"${el('data', '시')}><p class="i-phead">엄마의 아침</p>
             <p>새벽마다 김이 오르는 부엌에서</p>
-            <p>엄마의 손은 <span class="i-smark"><b>㉠</b> <u>바쁜 시계처럼</u></span>움직인다</p>
+            <p>엄마의 손은 <span class="i-smark"><b>㉠</b> <u>바쁜 시계처럼</u></span> 움직인다</p>
             <p>도마 위에 또각또각</p><p>냄비 속에 보글보글</p>
             <p class="stanza">아직 덜 깬 창문 너머로</p>
             <p>골목의 가로등이 하나둘 눈을 감으면</p>

@@ -304,7 +304,7 @@
 <script>
 const PREVIEW = new URLSearchParams(location.search).get('preview') ? '1' : (document.getElementById('app').dataset.preview || '');
 // 서버(앱스크립트) 주소와 도구 판. npm run build:web 이 Code.gs의 STUDY에서 읽어 채웁니다. 직접 고치지 마세요.
-const SERVER = {"url":"https://script.google.com/macros/s/AKfycbyNy5FZc8_bwkT0knZWVMoC5fBHyTvCW-9uTfU1WD1leMMHB3qF4QZJW29csodM-BNt/exec","toolVersion":"준거13-2"};
+const SERVER = {"url":"https://script.google.com/macros/s/AKfycbyNy5FZc8_bwkT0knZWVMoC5fBHyTvCW-9uTfU1WD1leMMHB3qF4QZJW29csodM-BNt/exec","toolVersion":"준거13-3"};
 const CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 const app = document.getElementById('app');
 
@@ -689,6 +689,9 @@ let PHASE = 'main';                              // 'practice' | 'main'
 // 평정 칸을 연 채로 문항이 이 배율 이상이면 '큰 화면'(단계 탭 없이 늘 함께). 0.75배 ≈ 본문 17px, 13인치 노트북(1440폭)급
 const WIDE_MIN = 0.75;
 let AUTO_RATE = null, autoTimer = null;
+// 문항을 조작하지 않아도 이만큼 보면 평정 칸이 열린다(ms)
+const UNLOCK_AFTER_MS = 40000;
+let UNLOCK_TIMER = null;
 /** 응답을 다 했는가: 선택형·단답형은 답이 있으면, 끌어 놓기는 카드를 모두 놓으면, 선 잇기는 왼쪽을 모두 이으면 */
 function responseFull(def, r) {
   if (r == null) return false;
@@ -794,7 +797,7 @@ function renderGuide() {
 
       <h2 class="g-h">알아 두실 점</h2>
       <ul class="g-tips">
-        ${S.study.requireInteraction ? '<li>문항을 한 번 이상 풀어 보셔야 평정 칸이 열립니다.</li>' : ''}
+        ${S.study.requireInteraction ? '<li>문항을 한 번 이상 풀어 보셔야 평정 칸이 열립니다. 답하는 방법을 찾기 어려우면 잠시(40초) 뒤 저절로 열립니다.</li>' : ''}
         <li>화면이 작은 기기(태블릿 등)에서는 아래의 <b>① 풀기</b>(문항을 크게)에서 풀고 <b>② 평정</b>(문항 + 평정 칸)에서 판단합니다. 큰 화면에서는 문항과 평정 칸이 처음부터 함께 보입니다.</li>
         <li>본 평정 전에 <b>연습 문항 2개</b>로 방법을 익힙니다.</li>
         <li>진행 상황은 이 기기에 저장됩니다. 창이 닫혀도 같은 기기에서 참여 코드를 다시 넣으면 이어서 할 수 있습니다.</li>
@@ -867,7 +870,7 @@ function renderRating(cur, missingList = []) {
   const log = LIST()[cur];
   const it = itemDef(log.id);
   const P = surveyDef();
-  const unlocked = !S.study.requireInteraction || log.interactions > 0 || log.failedTries > 0;
+  const unlocked = !S.study.requireInteraction || log.interactions > 0 || log.failedTries > 0 || log.timeUnlocked;
   const doneCount = LIST().filter(isComplete).length;
   const crits = P.criteria || [];
   // 처음 보이는 준거 칸: 아직 다 판단하지 않은 첫 준거
@@ -935,6 +938,19 @@ function renderRating(cur, missingList = []) {
     // 첫 조작 시 평정 열기
     if (panel.classList.contains('locked')) { panel.classList.remove('locked'); panel.classList.add('open'); }
   }, cur + 1, n);
+  // 조작할 곳을 찾지 못해도(예: 응답 방식 인지 결함) 이 문항 화면을 UNLOCK_AFTER_MS 동안 보면 평정 칸을 연다.
+  // 그렇게 열린 문항은 log.timeUnlocked = true 로 남는다(시트 items.time_unlocked).
+  clearTimeout(UNLOCK_TIMER);
+  if (panel.classList.contains('locked')) {
+    const tick = () => {
+      if (LIST()[CUR] !== log || !document.body.contains(panel) || !panel.classList.contains('locked')) return;
+      const left = UNLOCK_AFTER_MS - seenMs(log);
+      if (left > 0) { UNLOCK_TIMER = setTimeout(tick, Math.min(left, 1000)); return; }
+      log.timeUnlocked = true; saveSoon();
+      panel.classList.remove('locked'); panel.classList.add('open');
+    };
+    UNLOCK_TIMER = setTimeout(tick, 1000);
+  }
 
   // 근거 요소 목록(문항 화면에 보이는 요소 + 그 밖의 요소)을 평정 칸에 채우고, 미충족이 있으면 문항 화면에 번호를 띄운다
   function evidenceChips(id) {
@@ -1105,7 +1121,7 @@ function markMissing(log, P) {
 }
 
 function panelHtml(log, P, step) {
-  const lock = `<p class="lock-note">왼쪽(또는 위쪽) 문항을 먼저 직접 풀어 보신 뒤 평정해 주세요.</p>`;
+  const lock = `<p class="lock-note">왼쪽(또는 위쪽) 문항을 먼저 직접 풀어 보신 뒤 평정해 주세요.<br><small>어떻게 답하는지 찾기 어려우면 잠시 뒤 평정 칸이 저절로 열립니다.</small></p>`;
   const cs = P.criteria || [];
   const steps = `<nav class="crit-steps" style="--steps:${cs.length}" aria-label="평정 준거">${cs.map((c, i) =>
     `<button type="button" class="crit-step${i === step ? ' cur' : ''}" data-step="${i}">${esc(c.short || c.name)}<b>–</b></button>`).join('')}</nav>`;

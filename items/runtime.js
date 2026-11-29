@@ -134,6 +134,7 @@
     else if (it.type === 'match') mountMatch();
     mountPopup();
     mountScratch();
+    mountMoreCue();
 
     function mountChoice() {
       const ol = $('[data-choices]', root);
@@ -182,7 +183,7 @@
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'i-card'; b.dataset.card = c.id; b.innerHTML = c.html;
           b.setAttribute('aria-label', b.textContent);
-          if (where && opts.dotInBin) b.classList.add('as-dot');
+          if (where && opts.blankInBin) b.classList.add('as-blank');
           host.appendChild(b);
         });
         paintSel();
@@ -353,6 +354,22 @@
       $('.p-scratch-clear', F).addEventListener('click', () => { store.strokes.length = 0; paint(); });
       $('.p-scratch-close', F).addEventListener('click', () => toggle(false));
       btn.addEventListener('click', () => toggle(layer.hidden));
+    }
+
+    // ---- 긴 지문: '아래에 더 있음' 표시 ----
+    // 국어 지문 상자(.i-pane.l .i-data)가 내용보다 작으면 아래 끝에 표시를 띄우고, 끝까지 내리면 지운다.
+    function mountMoreCue() {
+      $$('.i-pane.l .i-data', root).forEach(box => {
+        const wrap = document.createElement('div');
+        wrap.className = 'i-more-wrap';
+        box.parentNode.insertBefore(wrap, box);
+        wrap.appendChild(box);
+        wrap.insertAdjacentHTML('beforeend', '<div class="i-more-cue" aria-hidden="true">▼ 아래로 내리면 더 있습니다</div>');
+        const sync = () => wrap.classList.toggle('more', box.scrollHeight - box.clientHeight - box.scrollTop > 4);
+        box.addEventListener('scroll', sync);
+        requestAnimationFrame(sync);
+        setTimeout(sync, 300);
+      });
     }
 
     // ---- 평정 근거 요소 (data-el) ----

@@ -144,13 +144,10 @@
           font-size: inherit; line-height: 1.4; text-align: left; cursor: grab; }
 .i-card.sel { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 3px rgba(46, 95, 168, .28); }
 .i-card.dragging { opacity: .35; }
-/* 8번 결함(dotAfterDrop): 칸 안의 카드는 글자 없이 작은 점으로만 보인다.
-   누르는 범위(52×52px)는 그대로라 조작 대상 크기는 충족한다. */
-.i-card.as-dot { width: 52px; height: 52px; min-height: 0; padding: 0; border-color: transparent; background: transparent;
-                 font-size: 0; position: relative; }
-.i-card.as-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
-                        border-radius: 50%; background: #5B6573; }
-.i-card.as-dot.sel { background: var(--blue-soft); }
+/* 8번 결함(blankInBin): 칸에 놓은 카드는 크기·테두리는 그대로인 채 글자만 보이지 않는다.
+   어느 카드를 놓았는지 알 수 없어 '응답 결과 표시'만 어긋나고, 누르는 대상의 크기는 그대로다. */
+.i-card.as-blank { color: transparent; }
+.i-card.as-blank img { visibility: hidden; }
 /* 분수 카드 */
 .frac-bank { justify-content: center; }
 .frac-bank .i-card, .i-slots .i-card { font-size: 28px; padding: 6px 22px; }
@@ -295,6 +292,17 @@
 .i-pane.l .i-data { flex: 0 1 auto; min-height: 0; overflow-y: auto; background: #FBFBF8; border: 1.5px solid #CDD3DA;
                     border-radius: 10px; padding: 14px 18px; }
 .i-pane.l .i-ptext { font-size: 22px; line-height: 1.85; }
+/* 지문이 상자보다 길면 스크롤바를 늘 보이게 하고, 아래 끝에 '아래에 더 있음' 표시를 띄운다(runtime.js 가 .more 를 붙임).
+   스크롤바가 숨는 기기(맥·태블릿)에서 지문이 잘린 것처럼 보이지 않게 하려는 것. */
+.i-pane.l .i-data { scrollbar-width: auto; scrollbar-color: #9AA3AE #EEF0F2; }
+.i-pane.l .i-data::-webkit-scrollbar { width: 12px; }
+.i-pane.l .i-data::-webkit-scrollbar-track { background: #EEF0F2; border-radius: 6px; }
+.i-pane.l .i-data::-webkit-scrollbar-thumb { background: #9AA3AE; border-radius: 6px; border: 2px solid #EEF0F2; }
+.i-more-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
+.i-more-cue { display: none; position: absolute; left: 2px; right: 16px; bottom: 2px; height: 56px; border-radius: 0 0 10px 10px;
+              background: linear-gradient(rgba(251, 251, 248, 0), #FBFBF8 70%); pointer-events: none;
+              align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 16px; color: #4B5563; }
+.i-more-wrap.more .i-more-cue { display: flex; }
 .i-pop-card .i-direction { margin-bottom: 8px; }
 .i-match.stack { grid-template-columns: .8fr 1fr; column-gap: 56px; }
 .i-match.compact .i-node { min-height: 52px; }
