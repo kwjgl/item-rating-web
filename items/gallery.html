@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평정용 문항 모아 보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  평정용 24문항을 한 페이지에서 '결함 없는 판'과 '결함 판'으로 나란히 본다.
+  각 화면은 미리보기 페이지(index.html)를 그대로 불러온 것이라, 문항을 고치면 여기도 저절로 바뀐다.
+  화면 안에서 직접 풀어 볼 수도 있다. 시트에는 아무것도 기록되지 않는다.
+-->
+<style>
+  :root { --ink: #1E2530; --muted: #5B6573; --line: #D3D9E0; --accent: #24467A; --soft: #E4EBF5; --warn: #A33A2B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EEF1F4; color: var(--ink); font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; line-height: 1.55; word-break: keep-all; }
+  header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+  header h1 { margin: 0; font-size: 19px; }
+  header nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  header nav a { text-decoration: none; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 14px; }
+  header nav a:hover { background: var(--soft); }
+  .lead { color: var(--muted); font-size: 14px; margin: 0; flex-basis: 100%; }
+  main { max-width: 1560px; margin: 0 auto; padding: 8px 28px 60px; }
+  h2.set { margin: 36px 0 12px; font-size: 22px; scroll-margin-top: 110px; }
+  .item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 18px; margin: 0 0 18px; scroll-margin-top: 110px; }
+  .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 4px; }
+  .meta .id { font-weight: 700; font-size: 18px; }
+  .meta .tag { font-size: 13px; color: var(--muted); }
+  .meta .ind { font-weight: 700; color: var(--accent); }
+  .meta .ind.none { color: var(--muted); font-weight: 500; }
+  .what { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair.one { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .shot h3 { margin: 0 0 6px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .shot h3 .b { border-radius: 4px; padding: 1px 8px; font-size: 13px; }
+  .shot.clean h3 .b { background: var(--soft); color: var(--accent); }
+  .shot.defect h3 .b { background: #F8E5E1; color: var(--warn); }
+  .shot h3 a { margin-left: auto; font-weight: 500; font-size: 13px; color: var(--muted); }
+  .frame { position: relative; width: 100%; aspect-ratio: 1304 / 824; border-radius: 10px; overflow: hidden; background: #1F242B; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 900px) { .pair, .pair.one { grid-template-columns: 1fr; } main, header { padding-left: 14px; padding-right: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>평정용 문항 모아 보기</h1>
+  <nav id="nav"></nav>
+  <p class="lead">문항마다 왼쪽은 <b>결함 없는 판</b>, 오른쪽은 <b>결함 판</b>입니다. 화면 안에서 직접 풀어 볼 수 있고, 아무것도 기록되지 않습니다. '크게 보기'를 누르면 새 창에서 열립니다.</p>
+</header>
+<main id="main"></main>
+
+<script src="config.js"></script>
+<script src="items.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CFG = window.ITEM_CONFIG, ITEMS = window.ITEMS;
+  const TYPE_NAME = { choice: '선택형', short: '단답형', drag: '끌어 놓기', match: '선 잇기' };
+  const SETS = [['E', '초등 세트'], ['M', '중등 세트']];
+  const ind = id => CFG.indicators.find(x => x.id === id);
+  const crit = id => CFG.criteria.find(x => x.id === id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // 다른 문항의 결함은 설정 파일대로 두고, 그 문항의 결함만 끄거나 켠다.
+  const url = (it, defectOn) => {
+    const p = new URLSearchParams({ set: it.set, item: it.no });
+    if (CFG.defects[it.id]) p.set(defectOn ? 'on' : 'off', it.id);
+    return 'index.html?' + p.toString();
+  };
+  const shot = (it, kind, label) => {
+    const u = url(it, kind === 'defect');
+    return `<div class="shot ${kind}"><h3><span class="b">${label}</span><a href="${u}" target="_blank" rel="noopener">크게 보기 ↗</a></h3>
+      <div class="frame"><iframe src="${u}" loading="lazy" title="${esc(it.id + ' ' + label)}"></iframe></div></div>`;
+  };
+
+  let nav = '', html = '';
+  SETS.forEach(([s, name]) => {
+    nav += `<a href="#set-${s}">${name}</a>`;
+    html += `<h2 class="set" id="set-${s}">${name}</h2>`;
+    ITEMS.filter(x => x.set === s).sort((a, b) => a.no - b.no).forEach(it => {
+      const df = CFG.defects[it.id];
+      const I = df ? ind(df.indicator) : null;
+      html += `<section class="item" id="${it.id}">
+        <div class="meta"><span class="id">${it.no}번 · ${it.id}</span>
+          <span class="tag">${it.school}등 ${it.subject} · ${TYPE_NAME[it.type] || it.type}</span>
+          ${I ? `<span class="ind">${esc(crit(I.criterion).name)} › ${esc(I.name)}</span>` : '<span class="ind none">결함 없는 문항 (비교용)</span>'}</div>
+        ${df ? `<p class="what">결함: ${esc(df.what)}</p>` : '<p class="what">13개 지표를 모두 충족하도록 만든 문항입니다.</p>'}
+        <div class="pair${df ? '' : ' one'}">${df ? shot(it, 'clean', '결함 없는 판') + shot(it, 'defect', '결함 판') : shot(it, 'clean', '문항 화면')}</div>
+      </section>`;
+    });
+  });
+  document.getElementById('nav').innerHTML = nav;
+  document.getElementById('main').innerHTML = html;
+})();
+</script>
+</body>
+</html>
