@@ -63,10 +63,16 @@
   const crit = id => CFG.criteria.find(x => x.id === id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  // 응답한 뒤에야 결함이 드러나는 문항은 카드 일부를 미리 놓아 둔 상태로 보여 준다(두 판 모두 같게).
+  const FILL = {
+    E08: { fill: 'k1:farm,k4:farm,k5:fish', note: '카드 3장을 알맞은 칸에 놓아 둔 상태입니다.' },
+    M08: { fill: 'k1:trop,k4:trop,k2:dry', note: '카드 3장을 알맞은 칸에 놓아 둔 상태입니다.' }
+  };
   // 다른 문항의 결함은 설정 파일대로 두고, 그 문항의 결함만 끄거나 켠다.
   const url = (it, defectOn) => {
     const p = new URLSearchParams({ set: it.set, item: it.no });
     if (CFG.defects[it.id]) p.set(defectOn ? 'on' : 'off', it.id);
+    if (FILL[it.id]) p.set('fill', FILL[it.id].fill);
     return 'index.html?' + p.toString();
   };
   const shot = (it, kind, label) => {
@@ -86,7 +92,7 @@
         <div class="meta"><span class="id">${it.no}번 · ${it.id}</span>
           <span class="tag">${it.school}등 ${it.subject} · ${TYPE_NAME[it.type] || it.type}</span>
           ${I ? `<span class="ind">${esc(crit(I.criterion).name)} › ${esc(I.name)}</span>` : '<span class="ind none">결함 없는 문항 (비교용)</span>'}</div>
-        ${df ? `<p class="what">결함: ${esc(df.what)}</p>` : '<p class="what">13개 지표를 모두 충족하도록 만든 문항입니다.</p>'}
+        ${df ? `<p class="what">결함: ${esc(df.what)}${FILL[it.id] ? ` <b>— ${FILL[it.id].note}</b>` : ''}</p>` : '<p class="what">13개 지표를 모두 충족하도록 만든 문항입니다.</p>'}
         <div class="pair${df ? '' : ' one'}">${df ? shot(it, 'clean', '결함 없는 판') + shot(it, 'defect', '결함 판') : shot(it, 'clean', '문항 화면')}</div>
       </section>`;
     });

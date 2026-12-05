@@ -29,6 +29,17 @@
   const list = () => ITEMS.filter(x => x.set === set);
   let cur = Math.min(11, Math.max(0, (parseInt(qs.get('item'), 10) || 1) - 1));
   const state = {};       // 문항 id → 응답
+  // ?fill=k1:farm,k5:fish — 처음 연 끌어 놓기 문항에 카드를 미리 놓아 둔다(모아 보기 화면용).
+  (function () {
+    const f = qs.get('fill'), it = list()[cur];
+    if (!f || !it || it.type !== 'drag') return;
+    const r = {};
+    f.split(',').forEach(pair => {
+      const [c, b] = pair.split(':');
+      if (it.cards.some(x => x.id === c) && it.bins.some(x => x.id === b)) r[c] = b;
+    });
+    state[it.id] = r;
+  })();
   const scratch = {};     // 문항 id → 연습장 획
   let SCALE = 1, view = null;
 
@@ -98,6 +109,7 @@
     p.set('set', set);
     p.set('item', cur + 1);
     if (PANEL) p.set('panel', '1');
+    if (qs.get('fill') && cur === Math.min(11, Math.max(0, (parseInt(qs.get('item'), 10) || 1) - 1))) p.set('fill', qs.get('fill'));
     const offs = Object.keys(on).filter(k => CFG.defects[k].on && !on[k]);
     const ons = Object.keys(on).filter(k => !CFG.defects[k].on && on[k]);
     if (offs.length) p.set('off', offs.join(','));
