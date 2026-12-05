@@ -179,12 +179,22 @@
         $$('.i-card', root).forEach(c => c.remove());
         it.cards.forEach(c => {
           const where = resp[c.id];
+          if (where && opts.blankInBin) return;   // 8번 결함: 칸에 놓은 카드는 아래에서 개수 칩 하나로만 보인다
           const host = where ? $(`[data-bin="${where}"] .i-bin-drop`, root) : bank;
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'i-card'; b.dataset.card = c.id; b.innerHTML = c.html;
           b.setAttribute('aria-label', b.textContent);
-          if (where && opts.blankInBin) b.classList.add('as-blank');
           host.appendChild(b);
+        });
+        // 8번 결함(blankInBin): 칸마다 '카드 N장' 칩 하나만 보이고, 어떤 카드를 놓았는지는 보이지 않는다.
+        // 칩을 끌거나 누르면 그 칸에 마지막으로 놓은 카드가 옮겨진다(다시 옮기기는 그대로 가능).
+        if (opts.blankInBin) it.bins.forEach(bin => {
+          const inBin = it.cards.filter(c => resp[c.id] === bin.id);
+          if (!inBin.length) return;
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'i-card as-count'; b.dataset.card = inBin[inBin.length - 1].id;
+          b.textContent = `카드 ${inBin.length}장`;
+          $(`[data-bin="${bin.id}"] .i-bin-drop`, root).appendChild(b);
         });
         paintSel();
       }

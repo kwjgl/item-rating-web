@@ -144,10 +144,8 @@
           font-size: inherit; line-height: 1.4; text-align: left; cursor: grab; }
 .i-card.sel { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 3px rgba(46, 95, 168, .28); }
 .i-card.dragging { opacity: .35; }
-/* 8번 결함(blankInBin): 칸에 놓은 카드는 크기·테두리는 그대로인 채 글자만 보이지 않는다.
-   어느 카드를 놓았는지 알 수 없어 '응답 결과 표시'만 어긋나고, 누르는 대상의 크기는 그대로다. */
-.i-card.as-blank { color: transparent; }
-.i-card.as-blank img { visibility: hidden; }
+/* 8번 결함(blankInBin): 칸 안에는 놓은 카드 대신 '카드 N장' 칩 하나만 보인다. 무엇을 놓았는지는 알 수 없다. */
+.i-card.as-count { color: #5B6573; background: #F3F5F8; }
 /* 분수 카드 */
 .frac-bank { justify-content: center; }
 .frac-bank .i-card, .i-slots .i-card { font-size: 28px; padding: 6px 22px; }
