@@ -110,6 +110,12 @@
     return `${stemHtml}${box}<div class="i-below"><section class="i-resp">${resp}</section></div>`;
   }
   // 응답 방식 인지 결함: 입력 칸이 본문 괄호와 똑같이 보이고 입력 안내가 없다. 끄면 입력 칸 표시와 안내.
+  // 응답 방식 인지 결함(②안): 입력 칸을 문두 문장 속 괄호로만 둔다. 그림 아래 답 칸·안내는 없다.
+  // 괄호를 누르면 바로 쓸 수 있고, 쓴 글자도 바로 보인다(다른 지표와 섞이지 않게).
+  function blankInStem(width) {
+    const w = width ? ` style="width:${width}"` : '';
+    return `<span class="i-blank"${el('resp', '답 칸')}>(<input class="i-input inline bare" autocomplete="off" aria-label="답"${w}>)</span>`;
+  }
   function blankAnswer(hidden, before, after, width) {
     const w = width ? ` style="width:${width}"` : '';
     return (hidden ? '' : guide('short')) + `<div class="i-ansbox"${el('resp', '답 칸')}><p class="i-ansbox-h">답</p><p>${before}${hidden
@@ -354,9 +360,12 @@
     {
       id: 'E07', set: 'E', no: 7, school: '초', subject: '사회', type: 'short',
       answer: ['도서관'],
-      render: D => stem('다음은 어느 고장의 안내도입니다. 학교의 북쪽에 있는 곳은 어디인가요?') +
-        `<div class="i-data fig" style="max-width:380px"${el('data', '안내도')}>${TOWN_MAP}</div>` +
-        `<section class="i-resp narrow">${blankAnswer(D('E07'), '학교의 북쪽에는 ', '이/가 있습니다.')}</section>`
+      render: D => D('E07')
+        ? stem(`다음은 어느 고장의 안내도입니다. 학교의 북쪽에는 ${blankInStem()}이/가 있습니다.`) +
+          `<div class="i-data fig" style="max-width:380px"${el('data', '안내도')}>${TOWN_MAP}</div>`
+        : stem('다음은 어느 고장의 안내도입니다. 학교의 북쪽에 있는 곳은 어디인가요?') +
+          `<div class="i-data fig" style="max-width:380px"${el('data', '안내도')}>${TOWN_MAP}</div>` +
+          `<section class="i-resp narrow">${blankAnswer(false, '학교의 북쪽에는 ', '이/가 있습니다.')}</section>`
     },
 
     // E08 ─ 사회·끌어 놓기 ─ 응답 결과 표시
@@ -520,8 +529,10 @@
     {
       id: 'M07', set: 'M', no: 7, school: '중', subject: '수학', type: 'short',
       answer: ['6', 'x=6'],
-      render: D => stem('일차방정식 3<i>x</i> − 7 = <i>x</i> + 5의 해를 구하세요.') +
-        `<section class="i-resp narrow">${blankAnswer(D('M07'), '<i>x</i> = ', '', '6.5em')}</section>`
+      render: D => D('M07')
+        ? stem(`일차방정식 3<i>x</i> − 7 = <i>x</i> + 5의 해는 <i>x</i> = ${blankInStem('4em')}입니다.`)
+        : stem('일차방정식 3<i>x</i> − 7 = <i>x</i> + 5의 해를 구하세요.') +
+          `<section class="i-resp narrow">${blankAnswer(false, '<i>x</i> = ', '', '6.5em')}</section>`
     },
 
     // M08 ─ 사회·끌어 놓기 ─ 응답 결과 표시
