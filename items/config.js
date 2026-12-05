@@ -53,7 +53,7 @@ window.ITEM_CONFIG = {
     E05: { on: true, indicator: 'I09', what: '지문을 팝업으로만 보고, 팝업이 응답 영역을 덮음 (문두는 가리지 않음)' },
     E06: { on: true, indicator: 'I10', what: '비교할 도형 (가)·(나)를 화면 왼쪽 위·오른쪽 아래로 떨어뜨림' },
     E07: { on: true, indicator: 'I11', what: '입력 칸이 본문 괄호와 똑같이 보이고 입력 안내가 없음' },
-    E08: { on: true, indicator: 'I14', what: '칸에 놓은 카드의 글자가 사라져 빈 카드로 남음 (카드 크기·테두리는 그대로)' },
+    E08: { on: true, indicator: 'I14', what: '칸에 놓은 카드 대신 \'카드 N장\' 개수만 보여, 무엇을 놓았는지 알 수 없음' },
     M01: { on: true, indicator: 'I03', what: '표의 합계 출산율을 그대로 풀어 쓴 글 상자를 표 아래에 둔다(새 정보 없음, 표보다 견주기 어려움)' },
     M02: { on: true, indicator: 'I01', what: '문두 옆, 문두 글자보다 시각적 무게가 큰 정지 고래 캐릭터' },
     M03: { on: true, indicator: 'I05', what: '화살표를 색으로만 구분하고 잇기 칸도 색 이름뿐 (끄면 ㉠㉡㉢ 기호)' },
@@ -61,6 +61,6 @@ window.ITEM_CONFIG = {
     M05: { on: true, indicator: 'I09', what: '지문을 팝업으로만 보고, 팝업이 응답 영역을 덮음 (문두는 가리지 않음)' },
     M06: { on: true, indicator: 'I10', what: '비교할 그래프 A·B를 화면 왼쪽 위·오른쪽 아래로 떨어뜨림' },
     M07: { on: true, indicator: 'I11', what: '입력 칸이 본문 괄호와 똑같이 보이고 입력 안내가 없음' },
-    M08: { on: true, indicator: 'I14', what: '칸에 놓은 카드의 글자가 사라져 빈 카드로 남음 (카드 크기·테두리는 그대로)' }
+    M08: { on: true, indicator: 'I14', what: '칸에 놓은 카드 대신 \'카드 N장\' 개수만 보여, 무엇을 놓았는지 알 수 없음' }
   }
 };

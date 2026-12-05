@@ -143,7 +143,7 @@
     return s;
   })();
   const STRATA_LABELS = [85, 225, 375, 520].map((y, i) =>
-    `<g><circle cx="840" cy="${y}" r="30" fill="#fff" stroke="#222" stroke-width="3"/><text x="840" y="${y + 12}" text-anchor="middle" font-size="34" font-weight="700" fill="#222">${'㉠㉡㉢㉣'[i]}</text></g>`).join('');
+    `<g><circle cx="838" cy="${y}" r="45" fill="#fff" stroke="#222" stroke-width="4"/><text x="838" y="${y + 18}" text-anchor="middle" font-size="51" font-weight="700" fill="#222">${'㉠㉡㉢㉣'[i]}</text></g>`).join('');
 
   // M03 열의 이동 — viewBox 0 0 480 330. 배경(방·난로·냄비·사람)은 그림 파일, 화살표·기호는 덧그림.
   const HEAT_FB = `
